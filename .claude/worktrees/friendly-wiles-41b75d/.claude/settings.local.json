@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash([ -f \"/c/e04-mid-project-809294803/.claude/worktrees/friendly-wiles-41b75d/services/$svc/pom.xml\" ])",
+      "Bash([ -f \"/c/e04-mid-project-809294803/.claude/worktrees/friendly-wiles-41b75d/services/$svc/go.mod\" ])",
+      "Bash([ -f \"/c/e04-mid-project-809294803/.claude/worktrees/friendly-wiles-41b75d/services/$svc/requirements.txt\" ])"
+    ]
+  }
+}

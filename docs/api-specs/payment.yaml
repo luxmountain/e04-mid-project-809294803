@@ -1,0 +1,243 @@
+openapi: 3.1.0
+info:
+  title: Payment Service API
+  description: API contract for payment authorization/capture.
+  version: 1.0.0
+
+servers:
+  - url: http://payment:5002
+    description: Docker Compose DNS
+
+tags:
+  - name: Health
+  - name: Payments
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getPaymentHealth
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: './shared-types.yaml#/components/schemas/HealthStatus'
+
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Authorize and capture payment for an order
+      operationId: createPayment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Payment captured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Invalid request payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Payment declined by approval rule.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Duplicate idempotency key — returns original result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '422':
+          description: Unprocessable entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      summary: Get payment by ID
+      operationId: getPaymentById
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Payment found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '404':
+          description: Payment not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /payments/{paymentId}/refund:
+    post:
+      tags: [Payments]
+      summary: Refund a captured payment (saga compensation for billing failure)
+      description: |
+        Called by the Ordering saga when Billing fails after payment has already been captured.
+        Idempotency is enforced — retrying with the same key returns the original result.
+        If this call itself fails, the Ordering saga enters COMPENSATION_FAILED state and requires manual intervention.
+      operationId: refundPayment
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundPaymentRequest'
+      responses:
+        '200':
+          description: Payment refunded successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundResponse'
+        '404':
+          description: Payment not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Payment already refunded or in a non-refundable state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreatePaymentRequest:
+      type: object
+      required:
+        - orderId
+        - customerId
+        - amount
+      properties:
+        orderId:
+          type: string
+          example: ord_123
+        customerId:
+          type: string
+          example: cus_456
+        amount:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+
+    RefundPaymentRequest:
+      type: object
+      required:
+        - orderId
+        - amount
+      properties:
+        orderId:
+          type: string
+          example: ord_123
+        amount:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+        reason:
+          type: string
+          description: Human-readable reason for the refund (e.g. BillingFailed).
+          example: BillingFailed
+
+    PaymentResponse:
+      type: object
+      required:
+        - paymentId
+        - orderId
+        - status
+      properties:
+        paymentId:
+          type: string
+          example: pay_001
+        orderId:
+          type: string
+          example: ord_123
+        status:
+          type: string
+          enum: [Captured, Declined, Refunded]
+          example: Captured
+
+    RefundResponse:
+      type: object
+      required:
+        - paymentId
+        - orderId
+        - status
+        - refundedAt
+      properties:
+        paymentId:
+          type: string
+          example: pay_001
+        orderId:
+          type: string
+          example: ord_123
+        status:
+          type: string
+          enum: [Refunded]
+          example: Refunded
+        refundedAt:
+          type: string
+          format: date-time
+          example: '2026-04-09T10:15:30Z'
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Payment declined by approval rule

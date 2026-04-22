@@ -1,0 +1,124 @@
+{
+  "title": "Checkout Saga — Observability",
+  "uid": "checkout-saga",
+  "tags": ["saga", "otel"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate by Service (req/min)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "reqpm", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (rate(otel_http_server_request_duration_seconds_count[1m])) * 60",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Error Rate by Service (%)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100 }
+      },
+      "targets": [
+        {
+          "expr": "100 * sum by (service_name) (rate(otel_http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1m])) / sum by (service_name) (rate(otel_http_server_request_duration_seconds_count[1m]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "P99 Request Latency by Service (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ms" }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum by (service_name, le) (rate(otel_http_server_request_duration_seconds_bucket[1m]))) * 1000",
+          "legendFormat": "{{service_name}} p99"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "P50 Request Latency by Service (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ms" }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (service_name, le) (rate(otel_http_server_request_duration_seconds_bucket[1m]))) * 1000",
+          "legendFormat": "{{service_name}} p50"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Total Requests (last 15m)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "targets": [
+        {
+          "expr": "sum(increase(otel_http_server_request_duration_seconds_count[15m]))",
+          "legendFormat": "Total Requests"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Total Errors (last 15m)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [
+            { "color": "green", "value": null },
+            { "color": "red", "value": 1 }
+          ]}
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(otel_http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[15m]))",
+          "legendFormat": "Errors"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Ordering — POST /orders status codes",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqpm" } },
+      "targets": [
+        {
+          "expr": "sum by (http_response_status_code) (rate(otel_http_server_request_duration_seconds_count{service_name=\"ordering\", http_request_method=\"POST\"}[1m])) * 60",
+          "legendFormat": "HTTP {{http_response_status_code}}"
+        }
+      ]
+    }
+  ]
+}

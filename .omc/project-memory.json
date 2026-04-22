@@ -1,0 +1,436 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1776290922735,
+  "projectRoot": "/Users/thangdq/e04-mid-project-809294803",
+  "techStack": {
+    "languages": [
+      {
+        "name": "C/C++",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "Makefile"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "make build",
+    "testCommand": "make test",
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "scripts"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 7,
+      "lastAccessed": 1776290922731,
+      "keyFiles": [
+        "AGENTS.md",
+        "analysis-and-design-ddd.md",
+        "analysis-and-design-ddd_new.md",
+        "analysis-and-design.md",
+        "architecture.md"
+      ]
+    },
+    "frontend": {
+      "path": "frontend",
+      "purpose": null,
+      "fileCount": 9,
+      "lastAccessed": 1776290922731,
+      "keyFiles": [
+        "AGENTS.md",
+        "Dockerfile",
+        "index.html",
+        "nginx.conf",
+        "package.json"
+      ]
+    },
+    "gateway": {
+      "path": "gateway",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1776290922732,
+      "keyFiles": [
+        "AGENTS.md",
+        "Dockerfile",
+        "kong.yml",
+        "readme.md"
+      ]
+    },
+    "observability": {
+      "path": "observability",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1776290922732,
+      "keyFiles": [
+        "otel-collector.yaml",
+        "prometheus.yml"
+      ]
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 8,
+      "lastAccessed": 1776290922732,
+      "keyFiles": [
+        "AGENTS.md",
+        "gateway-smoke-test.sh",
+        "init.sh",
+        "test-cancel-order.sh",
+        "test-happy-path.sh"
+      ]
+    },
+    "services": {
+      "path": "services",
+      "purpose": "Business logic services",
+      "fileCount": 1,
+      "lastAccessed": 1776290922733,
+      "keyFiles": [
+        "AGENTS.md"
+      ]
+    },
+    "frontend/src": {
+      "path": "frontend/src",
+      "purpose": "Source code",
+      "fileCount": 4,
+      "lastAccessed": 1776290922733,
+      "keyFiles": [
+        "App.jsx",
+        "index.css",
+        "main.jsx"
+      ]
+    },
+    "gateway/src": {
+      "path": "gateway/src",
+      "purpose": "Source code",
+      "fileCount": 1,
+      "lastAccessed": 1776290922733,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "docs/analysis-and-design-ddd.md",
+      "accessCount": 33,
+      "lastAccessed": 1776290949687,
+      "type": "file"
+    },
+    {
+      "path": "docs/architecture.md",
+      "accessCount": 31,
+      "lastAccessed": 1776290950454,
+      "type": "file"
+    },
+    {
+      "path": "docker-compose.yml",
+      "accessCount": 19,
+      "lastAccessed": 1776291933939,
+      "type": "file"
+    },
+    {
+      "path": "services/ordering/src/main.go",
+      "accessCount": 17,
+      "lastAccessed": 1776292360839,
+      "type": "file"
+    },
+    {
+      "path": "services/notification/src/app.py",
+      "accessCount": 12,
+      "lastAccessed": 1776292123630,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 11,
+      "lastAccessed": 1776292129950,
+      "type": "directory"
+    },
+    {
+      "path": "services/inventory/src/main/java/com/example/inventory/ReservationController.java",
+      "accessCount": 8,
+      "lastAccessed": 1776292244606,
+      "type": "file"
+    },
+    {
+      "path": "services/ordering/go.mod",
+      "accessCount": 8,
+      "lastAccessed": 1776292365074,
+      "type": "file"
+    },
+    {
+      "path": "services/billing/src/main/java/com/example/billing/InvoiceController.java",
+      "accessCount": 7,
+      "lastAccessed": 1776292220787,
+      "type": "file"
+    },
+    {
+      "path": "services/customer/src/main/java/com/example/customer/CustomerController.java",
+      "accessCount": 7,
+      "lastAccessed": 1776292233893,
+      "type": "file"
+    },
+    {
+      "path": "services/inventory/pom.xml",
+      "accessCount": 7,
+      "lastAccessed": 1776292244205,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/ordering.yaml",
+      "accessCount": 6,
+      "lastAccessed": 1776290964274,
+      "type": "file"
+    },
+    {
+      "path": "services/inventory/src/main/resources/application.properties",
+      "accessCount": 6,
+      "lastAccessed": 1776292185635,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/payment.yaml",
+      "accessCount": 5,
+      "lastAccessed": 1776290964753,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/inventory.yaml",
+      "accessCount": 5,
+      "lastAccessed": 1776290964911,
+      "type": "file"
+    },
+    {
+      "path": ".env",
+      "accessCount": 5,
+      "lastAccessed": 1776291781449,
+      "type": "file"
+    },
+    {
+      "path": "services/billing/src/main/resources/application.properties",
+      "accessCount": 5,
+      "lastAccessed": 1776292195312,
+      "type": "file"
+    },
+    {
+      "path": "services/customer/src/main/resources/application.properties",
+      "accessCount": 5,
+      "lastAccessed": 1776292207154,
+      "type": "file"
+    },
+    {
+      "path": "services/ordering/Dockerfile",
+      "accessCount": 5,
+      "lastAccessed": 1776292421400,
+      "type": "file"
+    },
+    {
+      "path": "docs",
+      "accessCount": 4,
+      "lastAccessed": 1775727020728,
+      "type": "directory"
+    },
+    {
+      "path": "docs/analysis-and-design-ddd_new.md",
+      "accessCount": 3,
+      "lastAccessed": 1775727694974,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/billing.yaml",
+      "accessCount": 3,
+      "lastAccessed": 1776290965180,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/events/order-cancelled.schema.json",
+      "accessCount": 2,
+      "lastAccessed": 1775727016173,
+      "type": "file"
+    },
+    {
+      "path": "docs/design-decisions.md",
+      "accessCount": 2,
+      "lastAccessed": 1775727021405,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/customer.yaml",
+      "accessCount": 2,
+      "lastAccessed": 1776290966159,
+      "type": "file"
+    },
+    {
+      "path": "services/inventory/src/main/java/com/example/inventory/HealthController.java",
+      "accessCount": 2,
+      "lastAccessed": 1776290979568,
+      "type": "file"
+    },
+    {
+      "path": "services/billing/src/main/java/com/example/billing/HealthController.java",
+      "accessCount": 2,
+      "lastAccessed": 1776290980743,
+      "type": "file"
+    },
+    {
+      "path": "services/customer/src/main/java/com/example/customer/HealthController.java",
+      "accessCount": 2,
+      "lastAccessed": 1776290981706,
+      "type": "file"
+    },
+    {
+      "path": ".ai/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705474455,
+      "type": "file"
+    },
+    {
+      "path": "Makefile",
+      "accessCount": 1,
+      "lastAccessed": 1775705479652,
+      "type": "file"
+    },
+    {
+      "path": "services/billing/src/main/java/com/example/billing/BillingApplication.java",
+      "accessCount": 1,
+      "lastAccessed": 1775705480276,
+      "type": "file"
+    },
+    {
+      "path": "AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705513884,
+      "type": "file"
+    },
+    {
+      "path": "docs/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705530990,
+      "type": "file"
+    },
+    {
+      "path": "frontend/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705542112,
+      "type": "file"
+    },
+    {
+      "path": "gateway/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705555478,
+      "type": "file"
+    },
+    {
+      "path": "scripts/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705563022,
+      "type": "file"
+    },
+    {
+      "path": "services/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705576746,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705598125,
+      "type": "file"
+    },
+    {
+      "path": "services/ordering/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705612774,
+      "type": "file"
+    },
+    {
+      "path": "services/payment/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705628881,
+      "type": "file"
+    },
+    {
+      "path": "services/inventory/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705635837,
+      "type": "file"
+    },
+    {
+      "path": "services/billing/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705644585,
+      "type": "file"
+    },
+    {
+      "path": "services/customer/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705655227,
+      "type": "file"
+    },
+    {
+      "path": "services/notification/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705671277,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/events/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1775705686069,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs",
+      "accessCount": 1,
+      "lastAccessed": 1775707222742,
+      "type": "directory"
+    },
+    {
+      "path": "docs/analysis-and-design.md",
+      "accessCount": 1,
+      "lastAccessed": 1775725052066,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/events/order-confirmed.schema.json",
+      "accessCount": 1,
+      "lastAccessed": 1775727015813,
+      "type": "file"
+    },
+    {
+      "path": "scripts/test-notification.sh",
+      "accessCount": 1,
+      "lastAccessed": 1775807452841,
+      "type": "file"
+    },
+    {
+      "path": "docs/api-specs/shared-types.yaml",
+      "accessCount": 1,
+      "lastAccessed": 1776094116335,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

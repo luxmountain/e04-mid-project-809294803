@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "order-cancelled.schema.json",
+  "title": "OrderCancelled",
+  "description": "Event published to ordering.events when an order is cancelled via saga compensation (payment declined, insufficient stock, billing failure) or manual cancellation.",
+  "type": "object",
+  "required": ["eventId", "eventType", "occurredAt", "orderId", "customerId", "reason", "currency"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Globally unique event ID. Used by Notification for deduplication (at-least-once delivery guarantee).",
+      "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+    },
+    "eventType": {
+      "type": "string",
+      "const": "OrderCancelled",
+      "description": "Discriminator for the ordering.events topic — consumers filter on this field."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the cancellation was recorded by the Ordering saga.",
+      "example": "2026-04-09T10:15:30Z"
+    },
+    "orderId": {
+      "type": "string",
+      "description": "Identifier of the cancelled order. Also used as the Kafka message key for per-order ordering guarantees.",
+      "example": "ord_123"
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Identifier of the customer who placed the order.",
+      "example": "cus_456"
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["PaymentDeclined", "InsufficientStock", "BillingFailed", "ManualCancellation"],
+      "description": "Machine-readable reason for cancellation. Notification uses this to render the appropriate failure email template.",
+      "example": "PaymentDeclined"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code for the order total.",
+      "example": "VND"
+    },
+    "totalAmount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Order total in minor currency units (e.g. cents, dong). Optional — included when available for display in the cancellation email.",
+      "example": 250000
+    }
+  },
+  "additionalProperties": false
+}

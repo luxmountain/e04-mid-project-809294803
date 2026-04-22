@@ -1,0 +1,270 @@
+openapi: 3.1.0
+info:
+  title: Ordering Service API
+  description: API contract for the Ordering service and saga orchestrator.
+  version: 1.0.0
+
+servers:
+  - url: http://ordering:5001
+    description: Docker Compose DNS
+
+tags:
+  - name: Health
+  - name: Orders
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getOrderingHealth
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: './shared-types.yaml#/components/schemas/HealthStatus'
+
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Create order and execute checkout saga
+      operationId: createOrder
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order created and paid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Invalid request payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Payment declined; order cancelled via compensation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Duplicate idempotency key or insufficient stock.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable entity (e.g. unknown customerId).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Downstream service unavailable (circuit breaker open).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Get order by ID
+      operationId: getOrderById
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '404':
+          description: Order not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderId}/cancel:
+    post:
+      tags: [Orders]
+      summary: Cancel a pending or in-flight order
+      operationId: cancelOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order cancelled successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '404':
+          description: Order not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Order cannot be cancelled in its current state (e.g. already Paid).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderId}/saga-state:
+    get:
+      tags: [Orders]
+      summary: Get the current saga orchestration state for an order
+      operationId: getOrderSagaState
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Saga state retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SagaStateResponse'
+        '404':
+          description: Order not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required:
+        - customerId
+        - items
+        - total
+      properties:
+        customerId:
+          type: string
+          example: cus_456
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        total:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+
+    OrderItem:
+      type: object
+      required:
+        - sku
+        - quantity
+        - unitPrice
+      properties:
+        sku:
+          type: string
+          example: sku_iphone_15
+        quantity:
+          type: integer
+          minimum: 1
+          example: 1
+        unitPrice:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+
+    OrderResponse:
+      type: object
+      required:
+        - orderId
+        - customerId
+        - status
+        - total
+      properties:
+        orderId:
+          type: string
+          example: ord_123
+        customerId:
+          type: string
+          example: cus_456
+        status:
+          $ref: './shared-types.yaml#/components/schemas/OrderStatus'
+        total:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+        invoiceId:
+          type: string
+          nullable: true
+          example: inv_789
+
+    SagaStateResponse:
+      type: object
+      required:
+        - sagaId
+        - orderId
+        - currentStep
+        - status
+      properties:
+        sagaId:
+          type: string
+          example: saga_abc123
+        orderId:
+          type: string
+          example: ord_123
+        currentStep:
+          type: string
+          enum:
+            - STARTED
+            - RESERVING_STOCK
+            - PROCESSING_PAYMENT
+            - ISSUING_INVOICE
+            - COMMITTING_STOCK
+            - COMPLETED
+            - RELEASING_STOCK
+            - COMPENSATING_PAYMENT
+            - CANCELLED
+            - COMPENSATION_FAILED
+          example: PROCESSING_PAYMENT
+        status:
+          type: string
+          enum: [IN_PROGRESS, COMPLETED, CANCELLED, COMPENSATION_FAILED]
+          example: IN_PROGRESS
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Payment was declined

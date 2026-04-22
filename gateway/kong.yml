@@ -1,0 +1,142 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: ordering
+    url: http://ordering:5000/orders
+    routes:
+      - name: ordering-route
+        paths:
+          - /api/orders
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+      - name: cors
+        config:
+          origins:
+            - http://localhost:3000
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Content-Type
+            - Authorization
+            - Idempotency-Key
+            - X-Correlation-ID
+          exposed_headers:
+            - X-Correlation-ID
+          credentials: true
+          max_age: 3600
+
+  - name: ordering-health
+    url: http://ordering:5000/health
+    routes:
+      - name: ordering-health-route
+        paths:
+          - /api/orders/health
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true
+
+  - name: billing
+    url: http://billing:5000/invoices
+    routes:
+      - name: billing-route
+        paths:
+          - /api/invoices
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true
+      - name: cors
+        config:
+          origins:
+            - http://localhost:3000
+          methods:
+            - GET
+            - POST
+            - OPTIONS
+          headers:
+            - Content-Type
+            - Authorization
+            - X-Correlation-ID
+          exposed_headers:
+            - X-Correlation-ID
+          credentials: true
+          max_age: 3600
+
+  - name: billing-health
+    url: http://billing:5000/health
+    routes:
+      - name: billing-health-route
+        paths:
+          - /api/invoices/health
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true
+
+  - name: customer
+    url: http://customer:5000/customers
+    routes:
+      - name: customer-route
+        paths:
+          - /api/customers
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true
+      - name: cors
+        config:
+          origins:
+            - http://localhost:3000
+          methods:
+            - GET
+            - OPTIONS
+          headers:
+            - Content-Type
+            - Authorization
+            - X-Correlation-ID
+          exposed_headers:
+            - X-Correlation-ID
+          credentials: true
+          max_age: 3600
+
+  - name: customer-health
+    url: http://customer:5000/health
+    routes:
+      - name: customer-health-route
+        paths:
+          - /api/customers/health
+        strip_path: true
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Correlation-ID
+          generator: uuid
+          echo_downstream: true

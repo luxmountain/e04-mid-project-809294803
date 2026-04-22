@@ -1,0 +1,253 @@
+openapi: 3.1.0
+info:
+  title: Inventory Service API
+  description: API contract for stock reservations used by the checkout saga.
+  version: 1.0.0
+
+servers:
+  - url: http://inventory:5003
+    description: Docker Compose DNS
+
+tags:
+  - name: Health
+  - name: Reservations
+  - name: Stock
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getInventoryHealth
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: './shared-types.yaml#/components/schemas/HealthStatus'
+
+  /reservations:
+    post:
+      tags: [Reservations]
+      summary: Reserve stock for an order
+      operationId: createReservation
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReservationRequest'
+      responses:
+        '201':
+          description: Reservation created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Invalid request payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Insufficient stock for one or more SKUs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable entity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /reservations/{reservationId}/commit:
+    post:
+      tags: [Reservations]
+      summary: Commit a reservation after successful payment
+      operationId: commitReservation
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Reservation committed — stock permanently deducted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationStatusResponse'
+        '404':
+          description: Reservation not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Reservation already committed or released.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /reservations/{reservationId}/release:
+    post:
+      tags: [Reservations]
+      summary: Release a reservation during saga compensation
+      operationId: releaseReservation
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Reservation released — stock returned to available pool.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationStatusResponse'
+        '404':
+          description: Reservation not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /stock/{sku}:
+    get:
+      tags: [Stock]
+      summary: Get current stock levels for a SKU
+      operationId: getStock
+      parameters:
+        - name: sku
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Stock levels retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockResponse'
+        '404':
+          description: SKU not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateReservationRequest:
+      type: object
+      required:
+        - orderId
+        - items
+      properties:
+        orderId:
+          type: string
+          example: ord_123
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ReservationItem'
+
+    ReservationItem:
+      type: object
+      required:
+        - sku
+        - quantity
+      properties:
+        sku:
+          type: string
+          example: sku_iphone_15
+        quantity:
+          type: integer
+          minimum: 1
+          example: 1
+
+    ReservationResponse:
+      type: object
+      required:
+        - reservationId
+        - orderId
+        - status
+      properties:
+        reservationId:
+          type: string
+          example: res_001
+        orderId:
+          type: string
+          example: ord_123
+        status:
+          type: string
+          enum: [Reserved, Committed, Released]
+          example: Reserved
+
+    ReservationStatusResponse:
+      type: object
+      required:
+        - reservationId
+        - status
+      properties:
+        reservationId:
+          type: string
+          example: res_001
+        status:
+          type: string
+          enum: [Committed, Released]
+          example: Committed
+
+    StockResponse:
+      type: object
+      required:
+        - sku
+        - availableQty
+        - reservedQty
+      properties:
+        sku:
+          type: string
+          example: sku_iphone_15
+        availableQty:
+          type: integer
+          minimum: 0
+          example: 100
+        reservedQty:
+          type: integer
+          minimum: 0
+          example: 5
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Insufficient stock for sku_iphone_15

@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: Billing Service API
+  description: API contract for invoice generation and reads.
+  version: 1.0.0
+
+servers:
+  - url: http://billing:5000
+    description: Docker Compose DNS
+
+tags:
+  - name: Health
+  - name: Invoices
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getBillingHealth
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: './shared-types.yaml#/components/schemas/HealthStatus'
+
+  /invoices:
+    post:
+      tags: [Invoices]
+      summary: Create invoice for a paid order
+      operationId: createInvoice
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+
+  /invoices/{invoiceId}:
+    get:
+      tags: [Invoices]
+      summary: Get invoice by ID
+      operationId: getInvoiceById
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Invoice found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '404':
+          description: Invoice not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateInvoiceRequest:
+      type: object
+      required:
+        - orderId
+        - customerId
+        - total
+      properties:
+        orderId:
+          type: string
+          example: ord_123
+        customerId:
+          type: string
+          example: cus_456
+        total:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+
+    InvoiceResponse:
+      type: object
+      required:
+        - invoiceId
+        - orderId
+        - customerId
+        - total
+      properties:
+        invoiceId:
+          type: string
+          example: inv_789
+        orderId:
+          type: string
+          example: ord_123
+        customerId:
+          type: string
+          example: cus_456
+        total:
+          $ref: './shared-types.yaml#/components/schemas/Money'
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Invoice not found
